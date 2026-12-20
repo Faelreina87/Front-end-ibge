@@ -34,6 +34,7 @@ async function pedir<T>(url: string, opcoes?: RequestInit): Promise<T> {
   try {
     const resposta = await fetch(url, { ...opcoes, signal: controle.signal });
     if (!resposta.ok) throw new Error(`O servidor respondeu com erro ${resposta.status}.`);
+    if (resposta.status === 204) return undefined as T; // 204 = deu certo, mas não vem corpo (usado no DELETE)
     return await resposta.json();
   } catch (e: any) {
     if (e.name === 'AbortError') throw new Error('A conexão demorou demais. Tente de novo.');
@@ -84,6 +85,12 @@ export const salvarRegistro = (dados: NovoRegistro) =>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(dados),
   });
+
+// DELETE /registros/:id: apaga um registro.
+export const excluirRegistro = (id: string) => pedir<void>(`${API_URL}/registros/${id}`, { method: 'DELETE' });
+
+// DELETE /registros: apaga todos os registros.
+export const excluirTodos = () => pedir<void>(`${API_URL}/registros`, { method: 'DELETE' });
 
 // Tira acentos e deixa minúsculo, para comparar "São Paulo" com "sao paulo".
 export const normalizar = (texto: string) =>
