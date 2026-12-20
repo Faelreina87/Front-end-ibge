@@ -1,4 +1,4 @@
-# ibge-geo-app
+# ibge-app
 
 **Aluno:** SEU NOME COMPLETO
 **Backend:** https://github.com/Faelreina87/Back-end-ibge
@@ -77,14 +77,6 @@ Se pedir para instalar o `@expo/ngrok`, aceite. A API do backend é acessada pel
 
 ## Problemas comuns
 
-| Sintoma | Como resolver |
-|---|---|
-| "Network request failed" | Confira a URL no `.env`, se o backend está rodando e se a porta 3000 está **Public** |
-| Alterei o `.env` e nada mudou | Reinicie com `npx expo start -c` |
-| "Não consegui identificar o seu município" | Alguns aparelhos devolvem a cidade com outro nome; tente em outro local ou aparelho |
-| Permissão negada | Permita a localização para o Expo Go nas configurações do aparelho |
-
-## Stack
 Expo · React Native · TypeScript · React Navigation (Bottom Tabs) · expo-location · Fetch API
 
 ## Licença
