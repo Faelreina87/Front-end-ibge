@@ -11,12 +11,26 @@ export type Registro = {
   localizacao: { latitude: number; longitude: number };
   ibge: { estadoId: number; estadoSigla: string; estadoNome: string; municipioId: number; municipioNome: string };
 };
+export type NovoRegistro = Pick<Registro, 'localizacao' | 'ibge'>;
 
-// Faz a requisição e devolve o JSON (ou lança erro).
+// Faz a requisição e devolve o JSON. Se algo der errado, lança um erro com
+// uma mensagem em português que pode ser mostrada direto para o usuário.
 async function pedir<T>(url: string, opcoes?: RequestInit): Promise<T> {
-  const resposta = await fetch(url, opcoes);
-  if (!resposta.ok) throw new Error(`Erro ${resposta.status} na requisição`);
-  return resposta.json();
+  const controle = new AbortController();
+  const timer = setTimeout(() => controle.abort(), 15000); // desiste depois de 15 s
+
+  try {
+    const resposta = await fetch(url, { ...opcoes, signal: controle.signal });
+    if (!resposta.ok) throw new Error(`O servidor respondeu com erro ${resposta.status}.`);
+    return await resposta.json();
+  } catch (e: any) {
+    if (e.name === 'AbortError') throw new Error('A conexão demorou demais. Tente de novo.');
+    if (e instanceof TypeError) throw new Error('Sem conexão. Confira a internet e a URL do backend (.env).');
+    if (e instanceof SyntaxError) throw new Error('O endereço respondeu, mas não é a API. A porta 3000 está pública?');
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // --- API do IBGE ---
@@ -28,7 +42,7 @@ export const buscarMunicipios = (uf: string) => pedir<Municipio[]>(`${IBGE}/esta
 export const listarRegistros = () => pedir<Registro[]>(`${API_URL}/registros`);
 
 // POST /registros: salva a localização + dados do IBGE.
-export const salvarRegistro = (dados: Pick<Registro, 'localizacao' | 'ibge'>) =>
+export const salvarRegistro = (dados: NovoRegistro) =>
   pedir<Registro>(`${API_URL}/registros`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

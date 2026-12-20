@@ -16,17 +16,18 @@ Endpoints usados:
 
 | Aba | O que faz |
 |---|---|
-| **IBGE** | Lista os estados; ao tocar em um, mostra os municípios dele com o código IBGE |
+| **IBGE** | Lista os estados com busca (ignora acentos); ao tocar em um, mostra os municípios dele, também com busca, e o código IBGE |
 | **Localização** | Pede permissão, lê o GPS, descobre o município no IBGE e salva no backend (`POST /registros`) |
-| **Histórico** | Mostra os registros salvos no banco (`GET /registros`) |
+| **Histórico** | Mostra os registros salvos no banco (`GET /registros`), com "Ver no mapa" e atualização ao puxar a lista |
 
-A navegação é feita com **React Navigation** (Bottom Tabs).
+A navegação é feita com **React Navigation** (Bottom Tabs). Todas as telas tratam carregando, erro (com botão "Tentar de novo") e lista vazia, e as chamadas de rede têm limite de 15 segundos.
 
 ## Como funciona a captura de localização
-1. `expo-location` pede a permissão e lê as coordenadas.
-2. `reverseGeocodeAsync` converte as coordenadas em cidade e estado.
-3. O app procura essa cidade e esse estado na API do IBGE para pegar os códigos oficiais.
-4. O botão **Salvar** envia tudo ao backend.
+1. `expo-location` pede a permissão (se for negada, o app oferece abrir as configurações).
+2. Lê as coordenadas do GPS; se o GPS demorar, usa a última posição conhecida.
+3. `reverseGeocodeAsync` converte as coordenadas em cidade e estado.
+4. O app procura essa cidade e esse estado na API do IBGE para pegar os códigos oficiais.
+5. O botão **Salvar** envia tudo ao backend.
 
 ## Estrutura
 
@@ -35,10 +36,11 @@ App.tsx                      navegação em abas (React Navigation)
 index.ts                     ponto de entrada do Expo
 src/
 ├── api.ts                   chamadas ao IBGE e ao backend (GET e POST)
+├── ui.tsx                   cores e componentes reutilizados (Botao, Etiqueta, Aviso)
 └── screens/
-    ├── IbgeScreen.tsx       estados e municípios do IBGE
+    ├── IbgeScreen.tsx        estados e municípios do IBGE
     ├── LocalizacaoScreen.tsx GPS + salvar no backend
-    └── HistoricoScreen.tsx  lista dos registros salvos
+    └── HistoricoScreen.tsx   lista dos registros salvos
 ```
 
 ## Como rodar
@@ -47,7 +49,7 @@ Pré-requisitos: Node 18+, app **Expo Go** atualizado no celular e o [backend](h
 
 ```bash
 git clone https://github.com/Faelreina87/Front-end-ibge.git
-cd ibge-geo-app
+cd Front-end-ibge
 npm install
 cp .env.example .env     # edite EXPO_PUBLIC_API_URL
 npx expo start -c        # escaneie o QR code com o Expo Go
